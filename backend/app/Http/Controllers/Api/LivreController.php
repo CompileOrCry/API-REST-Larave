@@ -26,9 +26,20 @@ class LivreController extends Controller
         return new LivreResource($livre);
     }
 
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
-        //
+        $data = $request->validate([
+            'titre'    => 'required|string|max:255',
+            'auteur'   => 'required|string|max:150',
+            'prix'     => 'required|numeric|min:0',
+            'quantite' => 'required|integer|min:0',
+        ]);
+
+        $livre = Livre::create($data);
+
+        return (new LivreResource($livre))
+            ->response()
+            ->setStatusCode(201);
     }
 
     public function update(Request $request, int $id)
