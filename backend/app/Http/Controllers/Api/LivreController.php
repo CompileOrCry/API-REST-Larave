@@ -42,11 +42,27 @@ class LivreController extends Controller
             ->setStatusCode(201);
     }
 
-    public function update(Request $request, int $id)
-    {
-        //
+   public function update(Request $request, int $id): JsonResponse|LivreResource
+{
+    $livre = Livre::find($id);
+
+    if (! $livre) {
+        return response()->json(['message' => 'Livre introuvable'], 404);
     }
 
+    $presence = $request->isMethod('PATCH') ? 'sometimes|required' : 'required';
+
+    $data = $request->validate([
+        'titre'    => $presence . '|string|max:255',
+        'auteur'   => $presence . '|string|max:150',
+        'prix'     => $presence . '|numeric|min:0',
+        'quantite' => $presence . '|integer|min:0',
+    ]);
+
+    $livre->update($data);
+
+    return new LivreResource($livre);
+}
     public function destroy(int $id)
     {
         //
