@@ -63,8 +63,16 @@ class LivreController extends Controller
 
     return new LivreResource($livre);
 }
-    public function destroy(int $id)
-    {
-        //
+    public function destroy(int $id): JsonResponse
+{
+    $livre = Livre::find($id);
+
+    if (! $livre) {
+        return response()->json(['message' => 'Livre introuvable'], 404);
     }
+
+    $livre->delete();
+
+    return response()->json(null, 204);
+}
 }
